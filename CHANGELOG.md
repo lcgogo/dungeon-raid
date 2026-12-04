@@ -1,3 +1,8 @@
+## [v1.104.2] - 2026-12-04
+
+- 按访问域名选择服务端 API，使用 dungeonraid.cn 时读取 api.dungeonraid.cn。
+- Selects the server API by page domain, using api.dungeonraid.cn on dungeonraid.cn.
+
 
 ## [v1.104.1] - 2026-11-19
 
