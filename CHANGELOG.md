@@ -1,3 +1,8 @@
+## [v1.104.4] - 2026-12-07
+
+- 备案信息仅在国内镜像域名首页显示。
+- Filing information is shown only on the mainland mirror homepage.
+
 ## [v1.104.3] - 2026-12-07
 
 - 首页增加ICP备案和公安备案信息。

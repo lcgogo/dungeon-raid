@@ -51,7 +51,7 @@
 
   <a class="dev" href="./dungeon-raid-dev.html">🚧 开发版 DEV · 最新 / 独立存档<span id="devVer"></span></a>
 
-  <div class="filing"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2026077816号-1</a><a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11010802051409" target="_blank" rel="noopener">京公网安备11010802051409号</a></div>
+  <div class="filing" id="filingInfo" style="display:none"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2026077816号-1</a><a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11010802051409" target="_blank" rel="noopener">京公网安备11010802051409号</a></div>
 
   <div class="note">
     正式版与开发版的存档相互独立，互不覆盖。<br>
@@ -61,6 +61,8 @@
   <script>
     (()=>{
       if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+      const filing=document.getElementById('filingInfo');
+      if(filing && /(^|\.)dungeonraid\.cn$/.test(location.hostname)) filing.style.display='flex';
       const btn=document.getElementById('installHomeBtn');
       if(!btn) return;
       let installPromptEvt=null;
