@@ -1,3 +1,8 @@
+## [v1.104.3] - 2026-12-07
+
+- 首页增加ICP备案和公安备案信息。
+- Added ICP and public security filing information to the homepage.
+
 ## [v1.104.2] - 2026-12-04
 
 - 按访问域名选择服务端 API，使用 dungeonraid.cn 时读取 api.dungeonraid.cn。
