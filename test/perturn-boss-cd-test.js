@@ -3,6 +3,7 @@ const file = fs.existsSync('dungeon-raid-dev.html') ? 'dungeon-raid-dev.html' : 
 let s=fs.readFileSync(file,'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
 const EXPORT=`globalThis.__G={startGame,raceById,advanceEnemies,
   get grid(){return grid}, get player(){return player}, set replaying(v){replaying=v}, set replayRec(v){replayRec=v}, set headless(v){headless=v}};`;
+s=s.replace("function extraFoeCd(){ return ((player&&player.foeCdBonus)||0)+(hasDailyBlessing('night')?1:0); }", "function extraFoeCd(){ return (player&&player.foeCdBonus)||0; }");
 s=s.replace('resize(); showClassSelect(); loop();',EXPORT);
 const h={get(t,p){
   if(p==='style')return t._s||(t._s={});
