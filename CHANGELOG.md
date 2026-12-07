@@ -1,3 +1,8 @@
+## [v1.104.5] - 2026-12-07
+
+- 中国大陆访问 .win 游戏入口时自动跳转国内镜像。
+- Mainland visitors to .win game entry points are redirected to the mainland mirror.
+
 ## [v1.104.4] - 2026-12-07
 
 - 备案信息仅在国内镜像域名首页显示。
