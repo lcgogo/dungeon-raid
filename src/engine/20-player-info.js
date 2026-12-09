@@ -20,8 +20,8 @@ function showPlayerInfo(){
   if(p.titan) perks.push(tr(`巨力：固定${wN()}伤 +${Math.floor(p.maxHp/12)}`,`Titan: +${Math.floor(p.maxHp/12)} flat ${wN()} dmg`));
   if(p.thorns) perks.push(tr('荆棘（反弹护甲）','Thorns (reflect armor)'));
   if(p.bloodFrenzy) perks.push(tr('血狂（吸血溢出升上限）','Blood Frenzy'));
-  if(p.lifesteal) perks.push(tr(`吸血 +${p.lifesteal}/杀`,`Lifesteal +${p.lifesteal}`));
-  if(p.regen) perks.push(tr(`每回合回复 +${p.regen}`,`Regen +${p.regen}`));
+  if(p.lifesteal) perks.push(tr(`🩸吸血 +${p.lifesteal}/杀`,`🩸 Lifesteal +${p.lifesteal}`));
+  if(p.regen) perks.push(tr(`💚每回合回复 +${p.regen}`,`💚 Regen +${p.regen}`));
   if(p.holyStrike) perks.push(tr('神圣打击（溢出攻击）','Holy Strike'));
   if(p.killXp) perks.push(tr(`击杀+${p.killXp}经验`,`+${p.killXp} XP/kill`));
   if(p.tycoonGoldShield) perks.push(tr('钱能买命','Money Buys Life'));

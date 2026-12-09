@@ -31,8 +31,8 @@ function updateHUD(){
   b.push(`💰${player.goldPerCoin}`);
   if(player.goldLock>0) b.push(tr(`🔒囤金${player.goldLock}`,`🔒${player.goldLock}`));
   if(player.deathCoil>0) b.push(tr(`🟢缠绕${player.deathCoil}`,`🟢Coil ${player.deathCoil}`));
-  if(player.lifesteal)b.push(tr(`吸血 ${player.lifesteal}`,`Lifesteal ${player.lifesteal}`));
-  if(player.regen)b.push(tr(`恢复 ${player.regen}`,`Regen ${player.regen}`));
+  if(player.lifesteal)b.push(tr(`🩸吸血 ${player.lifesteal}`,`🩸 Lifesteal ${player.lifesteal}`));
+  if(player.regen)b.push(tr(`💚恢复 ${player.regen}`,`💚 Regen ${player.regen}`));
   b.push(dailyBlessingSummary(player));
   document.getElementById('bonusTxt').textContent=b.join('　');
   const scd=(player.shopCd&&typeof player.shopCd==='object')?player.shopCd:{};
