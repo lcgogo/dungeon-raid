@@ -1,3 +1,9 @@
+## [v1.105.0] - 2026-12-09
+> Version-Impact: verify
+
+- 修正大地母神日对普通治疗、吸血和每回合恢复的 ×2 结算。
+- Fixed Earth Mother Day ×2 healing for direct healing, lifesteal, and per-turn regeneration.
+
 ## [v1.104.5] - 2026-12-07
 
 - 中国大陆访问 .win 游戏入口时自动跳转国内镜像。
