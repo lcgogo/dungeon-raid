@@ -30,4 +30,4 @@ The seed pool listens on loopback port 8765. Install seed_pool.py in /opt/dungeo
 limit_req_zone $binary_remote_addr zone=dungeonraid_seed:1m rate=20r/m;
 ```
 
-Route the API vhost's exact /seed location through the same loopback service and limit zone. Update SEED_VERSION in the unit when releasing a new game version and restart the unit. The pool checks stock every five minutes and forwards requests upstream when stock is unavailable.
+Route the API vhost's exact /seed location through the same loopback service and limit zone. Update SEED_VERSION in the unit when releasing a new game version and restart the unit. The pool targets 20 available seeds. When the current-day inventory falls below 5 seeds, the background refill starts immediately. It also checks every five minutes and forwards requests upstream when stock is unavailable.

@@ -6,6 +6,9 @@ from urllib.parse import urlparse, parse_qs
 DB = os.environ.get('SEED_POOL_DB', '/var/lib/dungeonraid/seed-pool.db')
 UPSTREAM = os.environ.get('SEED_UPSTREAM', 'https://api.dungeonraid.win/seed')
 LOCK = threading.Lock()
+REFILL_WAKE = threading.Event()
+POOL_TARGET = 20
+POOL_LOW_WATERMARK = 5
 
 def init():
     os.makedirs(os.path.dirname(DB), exist_ok=True)
@@ -22,10 +25,12 @@ def refill():
             with sqlite3.connect(DB) as c:
                 c.execute('DELETE FROM seeds WHERE created < ?', (int(time.time()) - 86400,))
                 available = c.execute('SELECT COUNT(*) FROM seeds WHERE issued=0 AND weekday=?', (weekday(),)).fetchone()[0]
-            fill(max(0, 20 - available))
+            if available < POOL_LOW_WATERMARK:
+                fill(POOL_TARGET - available)
         except sqlite3.Error:
             print('Seed pool database error', flush=True)
-        time.sleep(300)
+        REFILL_WAKE.wait(300)
+        REFILL_WAKE.clear()
 
 def fill(count=20):
     version = os.environ.get('SEED_VERSION', 'v1.105.0')
@@ -46,7 +51,11 @@ def take(query):
     with LOCK, sqlite3.connect(DB) as c:
         c.execute('BEGIN IMMEDIATE')
         row=c.execute('SELECT id,seed,token,weekday,version FROM seeds WHERE issued=0 AND weekday=? AND created>=? AND (?="" OR version=?) ORDER BY created LIMIT 1',(weekday(), int(time.time()) - 86400, version, version)).fetchone()
-        if row: c.execute('UPDATE seeds SET issued=1 WHERE id=?',(row[0],))
+        if row:
+            c.execute('UPDATE seeds SET issued=1 WHERE id=?',(row[0],))
+            remaining = c.execute('SELECT COUNT(*) FROM seeds WHERE issued=0 AND weekday=?', (weekday(),)).fetchone()[0]
+            if remaining < POOL_LOW_WATERMARK:
+                REFILL_WAKE.set()
         c.commit()
     return row
 
