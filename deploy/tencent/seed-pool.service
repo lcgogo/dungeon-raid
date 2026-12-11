@@ -1,0 +1,9 @@
+[Unit]
+Description=Dungeon Raid Tencent seed pool
+After=network-online.target
+[Service]
+ExecStart=/usr/bin/python3 /opt/dungeonraid/seed_pool.py
+Environment=SEED_VERSION=v1.105.0
+Restart=always
+[Install]
+WantedBy=multi-user.target
