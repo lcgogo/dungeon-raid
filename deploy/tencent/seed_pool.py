@@ -13,6 +13,20 @@ def init():
         c.execute('CREATE TABLE IF NOT EXISTS seeds (id INTEGER PRIMARY KEY, seed INTEGER NOT NULL, token TEXT NOT NULL UNIQUE, weekday INTEGER, version TEXT, created INTEGER NOT NULL, issued INTEGER NOT NULL DEFAULT 0)')
         c.execute('CREATE INDEX IF NOT EXISTS seeds_available ON seeds(issued, created)')
 
+def weekday():
+    return (time.gmtime(time.time() + 8 * 3600).tm_wday + 1) % 7
+
+def refill():
+    while True:
+        try:
+            with sqlite3.connect(DB) as c:
+                c.execute('DELETE FROM seeds WHERE created < ?', (int(time.time()) - 86400,))
+                available = c.execute('SELECT COUNT(*) FROM seeds WHERE issued=0 AND weekday=?', (weekday(),)).fetchone()[0]
+            fill(max(0, 20 - available))
+        except sqlite3.Error:
+            print('Seed pool database error', flush=True)
+        time.sleep(300)
+
 def fill(count=20):
     version = os.environ.get('SEED_VERSION', 'v1.105.0')
     rows=[]
@@ -31,7 +45,7 @@ def take(query):
     version=(query.get('version') or [''])[0]
     with LOCK, sqlite3.connect(DB) as c:
         c.execute('BEGIN IMMEDIATE')
-        row=c.execute('SELECT id,seed,token,weekday,version FROM seeds WHERE issued=0 AND (?="" OR version=?) ORDER BY created LIMIT 1',(version,version)).fetchone()
+        row=c.execute('SELECT id,seed,token,weekday,version FROM seeds WHERE issued=0 AND weekday=? AND created>=? AND (?="" OR version=?) ORDER BY created LIMIT 1',(weekday(), int(time.time()) - 86400, version, version)).fetchone()
         if row: c.execute('UPDATE seeds SET issued=1 WHERE id=?',(row[0],))
         c.commit()
     return row
@@ -41,14 +55,19 @@ class Handler(BaseHTTPRequestHandler):
         if urlparse(self.path).path != '/seed': self.send_error(404); return
         q=parse_qs(urlparse(self.path).query); row=take(q)
         if row: self.reply({'seed':row[1],'token':row[2],'weekday':row[3],'debug_bypass':False}); return
-        try: fill(1)
-        except Exception: pass
-        row=take(q)
-        if row: self.reply({'seed':row[1],'token':row[2],'weekday':row[3],'debug_bypass':False}); return
-        self.send_error(503, 'seed pool empty')
-    def reply(self,d):
-        b=json.dumps(d).encode(); self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)
+        try:
+            raw = subprocess.check_output(
+                ['curl', '-fsS', '-X', 'POST', UPSTREAM + '?' + urlparse(self.path).query],
+                timeout=5,
+            )
+            self.reply(json.loads(raw), source='cloudflare')
+        except (subprocess.SubprocessError, ValueError):
+            self.send_error(503, 'seed upstream unavailable')
+    def reply(self,d,source="tencent-pool"):
+        b=json.dumps(d).encode(); self.send_response(200); self.send_header('Access-Control-Allow-Origin','*'); self.send_header('X-Seed-Source',source); self.send_header('Content-Type','application/json'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)
     def log_message(self,*args): pass
 
 if __name__ == '__main__':
-    init(); fill(20); ThreadingHTTPServer(('127.0.0.1',8765),Handler).serve_forever()
+    init()
+    threading.Thread(target=refill, daemon=True).start()
+    ThreadingHTTPServer(('127.0.0.1',8765),Handler).serve_forever()

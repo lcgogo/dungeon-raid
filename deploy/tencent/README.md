@@ -23,3 +23,11 @@ sudo certbot --nginx --non-interactive --agree-tos --register-unsafely-without-e
 ```
 
 The apex and `www` names share the site and redirect to HTTPS. The `api` record is not required for this same-origin proxy setup.
+
+The seed pool listens on loopback port 8765. Install seed_pool.py in /opt/dungeonraid and seed-pool.service in /etc/systemd/system, then enable the unit. Both site templates require this directive in the Nginx http context.
+
+```nginx
+limit_req_zone $binary_remote_addr zone=dungeonraid_seed:1m rate=20r/m;
+```
+
+Route the API vhost's exact /seed location through the same loopback service and limit zone. Update SEED_VERSION in the unit when releasing a new game version and restart the unit. The pool checks stock every five minutes and forwards requests upstream when stock is unavailable.

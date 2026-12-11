@@ -29,6 +29,7 @@ const AUTO_CLASSIFY_BATCH_MAX = 50;
 // 反作弊·服务端发种子：上榜成绩必须用服务端发的种子（防离线刷幸运种子）。
 // true = 强制：无 token 的提交一律拒收（v1.22.0 带 token 的正式版上线后开启）。
 const REQUIRE_TOKEN = true;
+const SEED_PREFETCH_IP = '120.53.20.149';
 function beijingWeekday(){ return new Date(Date.now()+8*60*60*1000).getUTCDay(); }
 
 // 校验并消费一次性种子 token：present 且有效 → 标记已用、返回 {ok:true,dbg,gate}；否则 {ok:false,reason}
@@ -481,8 +482,8 @@ export default {
       const limiterStart = Date.now();
       let limiterMs = 0;
       let kvMs = 0;
-      if (env.WRITE_LIMITER) {
-        const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+      const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+      if (env.WRITE_LIMITER && ip !== SEED_PREFETCH_IP) {
         const { success } = await env.WRITE_LIMITER.limit({ key: ip });
         limiterMs = Date.now() - limiterStart;
         if (!success) return json({ error: 'too many requests, slow down' }, 429, { 'X-Seed-Limit-Ms': String(limiterMs), 'X-Seed-Kv-Ms': '0', 'X-Seed-Total-Ms': String(Date.now() - seedReqStart) });
