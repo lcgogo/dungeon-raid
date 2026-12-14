@@ -393,6 +393,15 @@ async function loadThresholdSnapshot(env, { agent = 'human', race = 'all', versi
     return { ...THRESH_DEFAULT, target_race: race, requested_version_bucket: minorKey(version || '') };
   }
 }
+async function passesRaceScoreTop10(env, { race, agent, version, turns, level, gold }) {
+  const rows = await env.DB.prepare("SELECT turns,level,gold FROM scores WHERE source='play' AND verified>=0 AND agent=? AND race=? AND version LIKE ? ORDER BY turns DESC, level DESC, gold DESC LIMIT 10").bind(agent, race, minorLike(version)).all();
+  const top = rows.results && rows.results.length === 10 ? rows.results[rows.results.length - 1] : null;
+  if (!top) return false;
+  if (turns !== (top.turns|0)) return turns > (top.turns|0);
+  if (level !== (top.level|0)) return level > (top.level|0);
+  return gold >= (top.gold|0);
+}
+
 function passesScoreUploadGate(threshold, turns, level, gold) {
   if (!threshold || threshold.upload_min_turns <= 0) return true;
   if (turns >= threshold.upload_min_turns) return true;
@@ -572,7 +581,7 @@ export default {
       const level = d.level | 0, gold = d.gold | 0;
       const agent = d.agent === 'ai' ? 'ai' : 'human';   // 自报，非 'ai' 一律按人类
       if (!threshold || threshold.target_race !== race || thresholdBucket !== minorKey(version) || threshold.agent !== agent) threshold = await loadThresholdSnapshot(env, { agent, race, version });
-      if (!tok.dbg && !passesScoreUploadGate(threshold, turns, level, gold)) return json({ error: 'below upload threshold', threshold, turns, level, gold }, 422);
+      if (!tok.dbg && !passesScoreUploadGate(threshold, turns, level, gold) && !(await passesRaceScoreTop10(env, { race, agent, version, turns, level, gold }))) return json({ error: 'below upload threshold', threshold, turns, level, gold }, 422);
       const name = subName(d, agent);   // 玩家展示名（alias）；AI 无名则随机起名
       const id = shortId();
       await env.REC.put(id, JSON.stringify(d.rec));
