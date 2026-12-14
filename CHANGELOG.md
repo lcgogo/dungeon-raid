@@ -1,3 +1,9 @@
+## [v1.106.0] - 2026-12-14
+> Version-Impact: verify
+
+- 修复回放录像结束后未弹出结算框的问题，支持重新提交排行榜。
+- Fixed replay runs failing to show the settlement dialog, enabling leaderboard resubmission.
+
 ## [v1.105.0] - 2026-12-09
 > Version-Impact: verify
 
