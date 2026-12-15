@@ -24,7 +24,8 @@ def refill():
         try:
             with sqlite3.connect(DB) as c:
                 c.execute('DELETE FROM seeds WHERE created < ?', (int(time.time()) - 86400,))
-                available = c.execute('SELECT COUNT(*) FROM seeds WHERE issued=0 AND weekday=?', (weekday(),)).fetchone()[0]
+                version = os.environ.get('SEED_VERSION', 'v1.105.0')
+                available = c.execute('SELECT COUNT(*) FROM seeds WHERE issued=0 AND weekday=? AND version=?', (weekday(), version)).fetchone()[0]
             if available < POOL_LOW_WATERMARK:
                 fill(POOL_TARGET - available)
         except sqlite3.Error:
