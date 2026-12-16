@@ -151,6 +151,10 @@ function renderJumps(){
   const box=document.getElementById('rbJumps'); if(!box) return; box.innerHTML='';
   const tt=replayTotalTurns;
   const stops=[50,100,200,350].filter(t=>t<tt);   // 固定节点，只显示录像够长的那几个
+  const exportButton=document.createElement('button');
+  exportButton.textContent=tr('⏬ 导出录像','⏬ Export');
+  exportButton.onclick=()=>{ if(replayRec) exportRec(replayRec); };
+  box.appendChild(exportButton);
   if(!stops.length && tt<=10) return;
   const lbl=document.createElement('span'); lbl.className='rbLbl'; lbl.textContent=tr('跳到回合','Jump to'); box.appendChild(lbl);
   for(const t of stops){ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>jumpToTurn(t); box.appendChild(b); }
