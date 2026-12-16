@@ -9,6 +9,21 @@ LOCK = threading.Lock()
 REFILL_WAKE = threading.Event()
 POOL_TARGET = 20
 POOL_LOW_WATERMARK = 5
+RELEASE_PAGE = os.environ.get('RELEASE_PAGE', 'https://dungeonraid.cn/dungeon-raid.html')
+version_cache = ('', 0)
+
+def current_version():
+    global version_cache
+    if time.time() - version_cache[1] < 60 and version_cache[0]: return version_cache[0]
+    try:
+        raw = subprocess.check_output(['curl', '-fsS', '--max-time', '10', RELEASE_PAGE], timeout=15).decode()
+        import re
+        m = re.search(r"const VERSION='(v\d+\.\d+\.\d+)'", raw)
+        if not m: raise ValueError('release version not found')
+        version_cache = (m.group(1), time.time())
+        return version_cache[0]
+    except Exception:
+        return version_cache[0] or os.environ.get('SEED_VERSION', '')
 
 def init():
     os.makedirs(os.path.dirname(DB), exist_ok=True)
@@ -24,7 +39,8 @@ def refill():
         try:
             with sqlite3.connect(DB) as c:
                 c.execute('DELETE FROM seeds WHERE created < ?', (int(time.time()) - 86400,))
-                version = os.environ.get('SEED_VERSION', 'v1.105.0')
+                version = current_version()
+                if not version: raise RuntimeError('release version unavailable')
                 available = c.execute('SELECT COUNT(*) FROM seeds WHERE issued=0 AND weekday=? AND version=?', (weekday(), version)).fetchone()[0]
             if available < POOL_LOW_WATERMARK:
                 fill(POOL_TARGET - available)
@@ -34,7 +50,8 @@ def refill():
         REFILL_WAKE.clear()
 
 def fill(count=20):
-    version = os.environ.get('SEED_VERSION', 'v1.105.0')
+    version = current_version()
+    if not version: return 0
     rows=[]
     for _ in range(count):
         try:
@@ -54,7 +71,7 @@ def take(query):
         row=c.execute('SELECT id,seed,token,weekday,version FROM seeds WHERE issued=0 AND weekday=? AND created>=? AND (?="" OR version=?) ORDER BY created LIMIT 1',(weekday(), int(time.time()) - 86400, version, version)).fetchone()
         if row:
             c.execute('UPDATE seeds SET issued=1 WHERE id=?',(row[0],))
-            remaining = c.execute('SELECT COUNT(*) FROM seeds WHERE issued=0 AND weekday=?', (weekday(),)).fetchone()[0]
+            remaining = c.execute('SELECT COUNT(*) FROM seeds WHERE issued=0 AND weekday=? AND version=?', (weekday(), version)).fetchone()[0]
             if remaining < POOL_LOW_WATERMARK:
                 REFILL_WAKE.set()
         c.commit()
