@@ -1,3 +1,8 @@
+## [v1.106.1] - 2026-12-21
+
+- 回放过程中增加导出原始录像按钮，暂停或提前结束时也可保存录像。
+- Added raw recording export during replay, including paused or early-ended replays.
+
 ## [v1.106.0] - 2026-12-14
 > Version-Impact: verify
 
